@@ -4,7 +4,7 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
 page.on('pageerror', (e) => console.error(e))
 page.on('console', (e) => e.type() === 'error' && console.log(e.text()))
 await page.goto(process.env.URL || 'http://localhost:5173/')
-await page.waitForSelector('.groundPanel', { timeout: 10000 })
+await page.waitForSelector('.home, .groundPanel', { timeout: 10000 })
 await page.evaluate(() => document.fonts.ready)
 for (const width of process.argv.slice(2).map(Number)) {
   await page.setViewportSize({ width, height: width < 500 ? 1540 : 1000 })

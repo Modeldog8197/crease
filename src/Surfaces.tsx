@@ -1,15 +1,22 @@
-import { useEffect, useRef, useId } from 'react'
-import { area, areas, lengths, lines, type Ball } from './model'
-import { center, pitchW, pitchY, zoneCell, type Point } from './geometry'
+import { useEffect, useMemo, useRef, useId } from 'react'
+import { area, areas, lengths, lines, type Ball, type Role, labels } from './model'
+import {
+  center,
+  pitchW,
+  pitchY,
+  zoneGroups,
+  zoneSurface,
+  zoneEdges,
+  zoneX,
+  outcomeGroups,
+  type Point,
+} from './geometry'
 
-/** Density is computed exclusively from the projected, measured samples. */
+/** Use a common density scale for recorded points and smoothed category counts. */
 export function Density({ points, width, spread }: { points: Point[]; width: number; spread: number }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const canvas = ref.current!,
-      ctx = canvas.getContext('2d')!,
-      w = canvas.width,
-      h = canvas.height
+  const grid = useMemo(() => {
+    const w = width,
+      h = 444
     const grid = new Float32Array(w * h)
     const rad = Math.round(3 * spread)
     for (const { x, y } of points) {
@@ -19,6 +26,18 @@ export function Density({ points, width, spread }: { points: Point[]; width: num
           grid[j * w + i] += Math.exp(-((x - i) ** 2 + dy) / (2 * spread ** 2))
       }
     }
+    return grid
+  }, [points, spread, width])
+  return <HeatLayer grid={grid} width={width} />
+}
+
+function HeatLayer({ grid, width }: { grid: Float32Array; width: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current!,
+      ctx = canvas.getContext('2d')!,
+      w = canvas.width,
+      h = canvas.height
     let peak = 0
     grid.forEach((v) => {
       if (v > peak) peak = v
@@ -42,7 +61,7 @@ export function Density({ points, width, spread }: { points: Point[]; width: num
         img.data[i * 4 + c] = stops[k][c] + (level - k) * (stops[k + 1][c] - stops[k][c])
     })
     ctx.putImageData(img, 0, 0)
-  }, [points, spread])
+  }, [grid])
   return (
     <foreignObject width={width} height="444" pointerEvents="none">
       <canvas ref={ref} width={width} height={444} />
@@ -236,9 +255,17 @@ export function Turf({ plane = false }: { plane?: boolean }) {
           />
         </pattern>
       </defs>
-      <rect width="500" height="444" fill={'url(#' + id + ')'} />
+      <rect x="-400" width="1300" height="444" fill={'url(#' + id + ')'} />
       {[0, 78, 186, 332].map((a, i) => (
-        <rect key={a} y={a} height={[36, 50, 67, 84][i]} width="500" fill="#113716" opacity=".098" />
+        <rect
+          key={a}
+          y={a}
+          height={[36, 50, 67, 84][i]}
+          x="-400"
+          width="1300"
+          fill="#113716"
+          opacity=".098"
+        />
       ))}
       <rect width="500" height="444" fill={'url(#' + id + 'v)'} />
       <g transform={plane ? 'translate(-260 258) scale(2.16 1)' : ''}>
@@ -264,10 +291,11 @@ export function Turf({ plane = false }: { plane?: boolean }) {
     </>
   )
 }
-export function Strip({ zones = false }: { zones?: boolean }) {
+export function Strip({ zones = false, layer }: { zones?: boolean; layer?: React.ReactNode }) {
   return (
     <>
       <Turf />
+      {layer}
       <path
         d="M128 54H330 M129 78H329 M159 54L152 91 M299 54L306 91"
         stroke="white"
@@ -298,18 +326,19 @@ export function Strip({ zones = false }: { zones?: boolean }) {
           </g>
         )
       })}
-      {[-1, 1].map((n) => (
-        <line
-          key={n}
-          x1={229 + 29 * n}
-          y1={80}
-          x2={229 + 53 * n}
-          y2="444"
-          stroke="#fff"
-          strokeDasharray="5 5"
-          opacity=".5"
-        />
-      ))}
+      {!zones &&
+        [-1, 1].map((n) => (
+          <line
+            key={n}
+            x1={229 + 29 * n}
+            y1={80}
+            x2={229 + 53 * n}
+            y2="444"
+            stroke="#fff"
+            strokeDasharray="5 5"
+            opacity=".5"
+          />
+        ))}
       {!zones &&
         ['OFF', 'MIDDLE', 'LEG'].map((t, i) => (
           <g key={t} transform={'translate(' + (130 + i * 99) + ' 415)'}>
@@ -323,54 +352,125 @@ export function Strip({ zones = false }: { zones?: boolean }) {
   )
 }
 
-export function Categories({ balls, choose }: { balls: Ball[]; choose: (bs: Ball[]) => void }) {
-  const grid = lengths.map((_, r) =>
-    lines.map((_, c) =>
-      balls.filter((b) => {
-        const k = zoneCell(b)
-        return k?.row === r && k.col === c
-      }),
-    ),
-  )
-  const peak = Math.max(1, ...grid.flat().map((cell) => cell.length))
+type GroupProps = { balls: Ball[]; choose: (bs: Ball[]) => void }
+function inspect(group: Ball[], name: string, choose: GroupProps['choose']) {
+  if (!group.length) return {}
+  return {
+    tabIndex: 0,
+    role: 'button',
+    'aria-label': name + ', ' + group.length + ' deliveries',
+    onClick: () => choose(group),
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        choose(group)
+      }
+    },
+  }
+}
+
+export function ZonePitch({ balls, choose, counts }: GroupProps & { counts: boolean }) {
+  const cells = useMemo(() => zoneGroups(balls), [balls])
+  const grid = useMemo(() => zoneSurface(cells), [cells])
   return (
     <>
-      <Turf />
-      <Wickets x={229} y={54} scale={0.87} />
-      <rect x="35" width="430" height="359" y="66" rx="8" fill="#f6f8f6" opacity=".96" />
+      <Strip zones layer={<HeatLayer width={500} grid={grid} />} />
+      {cells.map((row, r) => {
+        const top = zoneEdges[r],
+          bottom = zoneEdges[r + 1],
+          mid = (top + bottom) / 2
+        return row.map((group, col) => {
+          const title = lengths[r] + ' · ' + lines[col] + ' · ' + group.length + ' deliveries'
+          return (
+            <g
+              key={r + '-' + col}
+              className={group.length ? 'heatCell' : ''}
+              {...inspect(group, lengths[r] + ', ' + lines[col], choose)}
+            >
+              <title>{title}</title>
+              <path
+                d={`M${zoneX(col, top)} ${top}H${zoneX(col + 1, top)}L${zoneX(col + 1, bottom)} ${bottom}H${zoneX(col, bottom)}Z`}
+                fill="transparent"
+                stroke="#ffffff"
+                strokeOpacity={counts ? 0.61 : 0.22}
+                strokeDasharray={counts ? '' : '4 4'}
+              />
+              {counts && group.length > 0 && (
+                <text
+                  x={zoneX(col + 0.5, mid)}
+                  y={mid + 5}
+                  fontWeight="700"
+                  fontSize={group.length > 999 ? 13 : 15}
+                  className="zoneCount"
+                  textAnchor="middle"
+                >
+                  {group.length}
+                </text>
+              )}
+            </g>
+          )
+        })
+      })}
       {lines.map((s, i) => (
-        <text key={s} x={175 + i * 63} y="96" textAnchor="middle" fontSize="11" fontWeight="600">
-          {s}
+        <g key={s} transform={'translate(' + zoneX(i + 0.5, 416) + ' 418)'}>
+          <rect x="-30" y="-13" width="60" height="26" rx={3} fill="#20261f" opacity=".72" />
+          <text textAnchor="middle" className="stripLabel" y={4} fontSize={i === 1 ? 10.5 : 12}>
+            {s}
+          </text>
+        </g>
+      ))}
+    </>
+  )
+}
+
+export function OutcomeHeatmap({ balls, choose, role }: GroupProps & { role: Role }) {
+  const { phases, rows } = outcomeGroups(balls, role)
+  const max = Math.max(1, ...rows.flat().map((bs) => bs.length))
+  const h = Math.min(66, 270 / rows.length)
+  const top = 237 - (rows.length * h) / 2
+  const names = ['Dot', '1', '2', '3+', '4', '6', 'W', 'Ext']
+  return (
+    <>
+      <rect width="500" height="444" fill="#f7f9fb" />
+      <text x="24" y="40" fontSize="18" fontWeight={700}>
+        Outcomes by phase
+      </text>
+      <text x="24" y="64" fontSize="14" fill="#555f67">
+        This selection has no recorded pitch locations.
+      </text>
+      {names.map((name, c) => (
+        <text key={name} x={133 + c * 46} y={top - 13} fontSize={14} fontWeight={650} textAnchor="middle">
+          {name}
         </text>
       ))}
-      {grid.map((row, r) => (
-        <g key={r} transform={'translate(0 ' + (107 + 59 * r) + ')'}>
-          <text x="48" y="29" fontSize="12" fontWeight="600">
-            {lengths[r]}
+      {rows.map((row, r) => (
+        <g key={r} transform={'translate(0 ' + (top + r * h) + ')'}>
+          <text x="17" y={h / 2 + 3} fontSize={14} fontWeight={600}>
+            {phases[r]}
           </text>
           {row.map((bs, i) => (
             <g
               key={i}
-              className="cell"
-              transform={'translate(' + (146 + i * 63) + ' 0)'}
-              onClick={() => bs.length && choose(bs)}
+              className={bs.length ? 'cell' : ''}
+              transform={'translate(' + (112 + 46 * i) + ' 0)'}
+              {...inspect(bs, phases[r] + ', ' + (labels[i] || 'Extras'), choose)}
             >
               <rect
-                width="57"
-                height="49"
+                width="42"
+                height={h - 4}
                 rx="4"
-                fill={bs.length ? '#fa5527' : '#eee'}
-                fillOpacity={bs.length ? 0.1 + (0.9 * bs.length) / peak : 1}
+                fill={bs.length ? '#ff5320' : '#e7eaf0'}
+                fillOpacity={bs.length ? 0.13 + 0.87 * Math.sqrt(bs.length / max) : 1}
               />
-              <text x="28" y="30" fontSize="15" fontWeight="650" textAnchor="middle">
-                {bs.length}
+              <text x={21} y={h / 2 + 3} fontSize="14" fontWeight={650} textAnchor="middle">
+                {bs.length || '–'}
               </text>
             </g>
           ))}
         </g>
       ))}
-      <text x="250" y="416" fill="#555f67" textAnchor="middle" fontSize="13">
-        Recorded tags · full tosses excluded
+      <text x={250} y={410} fill="#45505e" fontSize={14} textAnchor="middle">
+        W = wicket · Ext = extras · Select a cell to review balls
       </text>
     </>
   )

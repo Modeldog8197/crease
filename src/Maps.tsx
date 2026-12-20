@@ -2,7 +2,7 @@ import { incoming, useChartLink } from './share'
 import { areas } from './model'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Info, Maximize2, Minus, Plus, RotateCcw } from 'lucide-react'
-import { Ground, Density, Strip, Categories } from './Surfaces'
+import { Ground, Density, Strip, ZonePitch, OutcomeHeatmap } from './Surfaces'
 import Batter from './Batter'
 import { shotPoint, bounce, stumpPoint, center, zoneCell, type Point } from './geometry'
 import {
@@ -37,8 +37,19 @@ type MapProps = {
   role?: Role
   caption?: string
   linkKey?: string
+  anchor?: string
 }
-function Glyphs({ points, mode, shots, role }: { points: Point[]; mode: Mode; shots: boolean; role: Role }) {
+export function Glyphs({
+  points,
+  mode,
+  shots,
+  role,
+}: {
+  points: Point[]
+  mode: Mode
+  shots: boolean
+  role: Role
+}) {
   const ref = useRef<HTMLCanvasElement>(null)
   const w = shots ? 700 : 500
   useEffect(() => {
@@ -120,6 +131,8 @@ export function MapCard(props: MapProps) {
   const [zoneFilter, filterZone] = useState(
     ['Boundaries', 'Dismissals', 'Dot balls'].find((t) => t === saved('Outcomes')) || 'All outcomes',
   )
+  const [zones, showZones] = useState(saved('View') === 'zones' || saved('View') === 'counts')
+  const [counts, showCounts] = useState(saved('View') === 'counts')
   const [big, expand] = useState(false),
     [bee, setBee] = useState(saved('View') === 'beehive'),
     [heat, showHeat] = useState(saved('Style') !== 'points')
@@ -128,7 +141,7 @@ export function MapCard(props: MapProps) {
     ),
     [zone, setZone] = useState(areas.find((a) => a === saved('Zone')) || '')
   useChartLink(key, {
-    [key + 'View']: pitch && bee ? 'beehive' : '',
+    [key + 'View']: pitch && zones ? (counts ? 'counts' : 'zones') : pitch && bee ? 'beehive' : '',
     [key + 'Style']: pitch && !heat ? 'points' : '',
     [key + 'Legend']: solo ?? undefined,
     [key + 'Outcomes']: zoneFilter !== 'All outcomes' ? zoneFilter : '',
@@ -139,17 +152,20 @@ export function MapCard(props: MapProps) {
     [origin, pan] = useState([0, 0])
   const drag = useRef<number[]>([])
   const width = pitch ? 500 : 700
-  const measured = useMemo(() => balls.some((b) => b.bx != null), [balls])
-  const categorical = pitch && !measured
-  const mixed = pitch && measured && balls.some((b) => b.m.league !== 'IPL' || b.m.season !== '2026')
+  const measured = pitch && balls.some((b) => bounce(b))
+  const hasTags = pitch && balls.some((b) => zoneCell(b))
+  const fallback = pitch && !measured && !hasTags
+  const categorical = pitch && (!measured || (hasTags && zones))
+  const mixed = pitch && !categorical && balls.some((b) => b.m.league !== 'IPL' || b.m.season !== '2026')
   const zoneBalls = useMemo(
     () => (zoneFilter === 'All outcomes' ? balls : balls.filter((b) => inMode(b, zoneFilter as Mode, role))),
     [balls, zoneFilter, role],
   )
-  const hive = bee && measured
+  const hive = bee && measured && !categorical
   const isHeat = pitch ? heat && !categorical : mode === 'Heatmap'
   const plotted = useMemo(() => {
     const pts: Point[] = []
+    if (categorical) return pts
     for (const b of balls) {
       if (!pitch && (!inMode(b, mode, role) || (zone && area(b) !== zone))) continue
       const p = pitch ? (hive ? stumpPoint(b) : bounce(b)) : shotPoint(b)
@@ -163,7 +179,7 @@ export function MapCard(props: MapProps) {
       pts.push(p)
     }
     return pts.sort((a, b) => outcome(a.b) - outcome(b.b))
-  }, [balls, pitch, hive, mode, solo, zone, isHeat, role])
+  }, [balls, pitch, hive, mode, solo, zone, isHeat, role, categorical])
   const reset = () => {
     scale(1)
     pan([0, 0])
@@ -178,7 +194,7 @@ export function MapCard(props: MapProps) {
     focus(null)
     setZone('')
     reset()
-  }, [mode, balls, bee, heat])
+  }, [mode, balls, bee, heat, zones, counts, zoneFilter])
   function relative(e: PointerEvent<SVGSVGElement>) {
     const matrix = e.currentTarget.getScreenCTM()!
     return [(e.clientX - matrix.e) / matrix.a, (e.clientY - matrix.f) / matrix.d]
@@ -215,20 +231,39 @@ export function MapCard(props: MapProps) {
     pan([(width * (1 - z)) / 2, 222 * (1 - z)])
     hover(null)
   }
-  const title = pitch ? (hive ? 'Beehive' : 'Pitch map') : 'Wagon wheel'
-  const shown = categorical ? zoneBalls.filter((b) => zoneCell(b)).length : plotted.length
+  const title = !pitch
+    ? 'Wagon wheel'
+    : fallback
+      ? 'Outcomes'
+      : categorical
+        ? counts
+          ? 'Zone counts'
+          : 'Zone heatmap'
+        : hive
+          ? 'Beehive'
+          : 'Pitch map'
+  const shown = fallback
+    ? zoneBalls.length
+    : categorical
+      ? zoneBalls.filter((b) => zoneCell(b)).length
+      : plotted.length
   const hasExtras = solo === 7 || plotted.some((p) => outcome(p.b, role) === 7)
   const legend = !pitch && mode === 'Shot types' ? shotTypes : hasExtras ? [...labels, 'Extras'] : labels
   const grid = (
     <div className={'chart ' + (pitch ? 'pitch' : 'wheel') + (big ? ' enlarged' : '')}>
       <div className="chartHead">
-        {pitch && measured ? (
+        {pitch && !fallback ? (
           <Pick
             label="View"
             style="chartTitle"
             value={title}
-            options={['Pitch map', 'Beehive']}
+            options={[
+              ...(measured ? ['Pitch map', 'Beehive'] : []),
+              ...(hasTags ? ['Zone heatmap', 'Zone counts'] : []),
+            ]}
             change={(s) => {
+              showZones(s.startsWith('Zone'))
+              showCounts(s === 'Zone counts')
               setBee(s === 'Beehive')
               showHeat(s !== 'Beehive')
             }}
@@ -249,7 +284,8 @@ export function MapCard(props: MapProps) {
           categorical ? (
             <Pick
               style="mapPick"
-              label="Tagged zones"
+              label="Outcomes"
+              title={zoneFilter === 'All outcomes' ? 'All balls' : zoneFilter}
               value={zoneFilter}
               options={['All outcomes', 'Boundaries', 'Dismissals', 'Dot balls']}
               change={filterZone}
@@ -318,8 +354,10 @@ export function MapCard(props: MapProps) {
                 active={zone}
                 onZone={(s) => setZone(zone === s ? '' : s)}
               />
+            ) : fallback ? (
+              <OutcomeHeatmap balls={zoneBalls} role={role} choose={(bs) => open(bs[0], bs)} />
             ) : categorical ? (
-              <Categories balls={zoneBalls} choose={(bs) => open(bs[0], bs)} />
+              <ZonePitch counts={counts} balls={zoneBalls} choose={(bs) => open(bs[0], bs)} />
             ) : hive ? (
               <Batter />
             ) : (
@@ -344,6 +382,7 @@ export function MapCard(props: MapProps) {
             )}
           </g>
         </svg>
+        {categorical && !fallback && <span className="subset">Line &amp; length tags</span>}
         {mixed && <span className="subset">IPL 2026 only</span>}
         {!shown && (
           <div className="noPoint">
@@ -422,16 +461,18 @@ export function MapCard(props: MapProps) {
           <span className="coverage">
             <strong>{shown.toLocaleString()}</strong>{' '}
             {pitch
-              ? categorical
-                ? 'tagged balls'
-                : hive
-                  ? 'stump projections'
-                  : 'pitch points'
+              ? fallback
+                ? 'deliveries'
+                : categorical
+                  ? 'tagged balls'
+                  : hive
+                    ? 'stump projections'
+                    : 'pitch points'
               : 'scoring shots'}
           </span>
           <div className="scale">
             Low
-            <i className={categorical ? 'simple' : ''} />
+            <i className={fallback ? 'simple' : ''} />
             High
           </div>
         </div>
@@ -455,14 +496,16 @@ export function MapCard(props: MapProps) {
         <div className="bigFoot">
           {shown} of {balls.length} deliveries plotted ·{' '}
           {categorical
-            ? 'Select a cell to inspect its deliveries.'
+            ? fallback
+              ? 'Select a cell to inspect its deliveries.'
+              : 'Recorded line and length. Select a zone to inspect its deliveries.'
             : 'Use + to zoom, then drag to pan. Select a point to see the delivery.'}
         </div>
       )}
     </div>
   )
   return (
-    <div className={'panel mapPanel ' + (pitch ? 'pitchPanel' : 'groundPanel')}>
+    <div id={props.anchor} className={'panel mapPanel ' + (pitch ? 'pitchPanel' : 'groundPanel')}>
       {caption && <h3>{caption}</h3>}
       {big ? (
         <Modal

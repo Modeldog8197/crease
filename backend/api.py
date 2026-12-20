@@ -40,7 +40,14 @@ def index_data():
         for row in db.execute("""
             WITH bat AS (SELECT batter id,count(*) AS bat FROM balls GROUP BY batter),
                  bowl AS (SELECT bowler id,count(*) AS bowl FROM balls GROUP BY bowler)
-            SELECT p.*,coalesce(bat,0) bat,coalesce(bowl,0) bowl FROM players p
+            SELECT p.*,coalesce(bat,0) bat,coalesce(bowl,0) bowl,
+             EXISTS(SELECT 1 FROM events b WHERE b.batter=p.id AND (
+                  (b.bx BETWEEN 0 AND 12.45 AND abs(b.by)<=1.525) OR
+                  (b.line!='' AND b.length NOT IN ('','full toss')))) AS bat_map,
+             EXISTS(SELECT 1 FROM events b WHERE b.bowler=p.id AND (
+                  (b.bx BETWEEN 0 AND 12.45 AND abs(b.by)<=1.525) OR
+                  (b.line!='' AND b.length NOT IN ('','full toss')))) AS bowl_map
+            FROM players p
             LEFT JOIN bat USING(id) LEFT JOIN bowl USING(id)
             WHERE bat OR bowl ORDER BY coalesce(bat,0)+coalesce(bowl,0) DESC"""):
             person = dict(row)

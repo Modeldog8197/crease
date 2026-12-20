@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Search,
+  House,
   ChevronDown,
   CircleHelp,
   ArrowLeftRight,
@@ -29,6 +30,7 @@ import {
   pretty,
   filterBalls,
   playerName,
+  preferredRole,
 } from './model'
 import { stats } from './analytics'
 import { MapCard, type OpenBall } from './Maps'
@@ -39,12 +41,16 @@ import { Guide } from './Guide'
 import { useBalls, getJSON } from './data'
 import { MatchPage, ComparePage, PlayerChoice } from './OtherPages'
 
-const pages = ['Players', 'Matches', 'Compare', 'Matchups'] as const
-const icons = [Users, CalendarDays, ArrowLeftRight, Swords]
+import { incoming as query, Share, readFilters, startMode, usePageLink } from './share'
+import { Home } from './Home'
+
+const pages = ['Home', 'Players', 'Matches', 'Compare', 'Matchups'] as const
+const icons = [House, Users, CalendarDays, ArrowLeftRight, Swords]
 const start: Filter = { league: 'IPL', season: '2026' }
 export type Shared = { catalog: Catalog; info: () => void; open: OpenBall }
-import { incoming as query, Share, readFilters, startMode, usePageLink } from './share'
-const entryPage = pages.find((page) => page === query.get('page')) || 'Players'
+
+const entryPage =
+  pages.find((page) => page === query.get('page')) || (query.has('player') ? 'Players' : 'Home')
 const reference = { league: 'BBL', season: '2023/24' }
 function Profile({
   catalog,
@@ -66,7 +72,7 @@ function Profile({
   const { data: all, loading, failed } = useBalls(catalog, role + '/' + id)
   const restore =
     query.get('player') === id &&
-    (query.get('role') || 'bat') === role &&
+    (!query.has('role') || query.get('role') === role) &&
     entryPage === (versus ? 'Matchups' : 'Players')
   const requested = query.get('opponent') || ''
   const [opponent, setOpponent] = useState(
@@ -111,6 +117,13 @@ function Profile({
     if (!player[r]) promptRole(r)
     else select(player, r)
   }
+  useEffect(() => {
+    const anchor = location.hash.slice(1)
+    if (!balls.length || !['pitch-map', 'wagon-wheel'].includes(anchor)) return
+    const target = document.getElementById(anchor)
+    target?.scrollIntoView({ block: 'center' })
+    history.replaceState(null, '', location.pathname + location.search)
+  }, [balls])
   const team = player.country
   return (
     <>
@@ -180,8 +193,8 @@ function Profile({
         ) : balls.length ? (
           <>
             <div className="charts">
-              <MapCard {...map} />
-              <MapCard {...map} pitch />
+              <MapCard {...map} anchor="wagon-wheel" />
+              <MapCard {...map} pitch anchor="pitch-map" />
             </div>
             <Analysis {...{ balls, role, open }} />
           </>
@@ -246,8 +259,17 @@ function App() {
     getJSON('/api/index')
       .then((catalog: Catalog) => {
         const selected = catalog.players[query.get('player') || '']
-        if (selected?.id)
-          select(selected, entryPage !== 'Matchups' && query.get('role') === 'bowl' ? 'bowl' : 'bat')
+        if (selected?.id) {
+          const requested = query.get('role')
+          select(
+            selected,
+            entryPage === 'Matchups'
+              ? 'bat'
+              : requested === 'bowl' || requested === 'bat'
+                ? requested
+                : preferredRole(selected),
+          )
+        }
         save(catalog)
       })
       .catch(() => fail(true))
@@ -264,12 +286,28 @@ function App() {
     document.addEventListener('keydown', key)
     return () => document.removeEventListener('keydown', key)
   }, [])
+  function go(next: Page) {
+    if (next !== page) {
+      history.pushState(null, '', location.pathname)
+      window.scrollTo(0, 0)
+      show(next)
+    }
+  }
+  function openPlayer(p: Player) {
+    go('Players')
+    select(p, preferredRole(p))
+  }
+  useEffect(() => {
+    const back = () => location.reload()
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
   const shared = catalog ? { catalog, info, open } : null
   return (
     <>
-      <header>
+      <header className={page === 'Home' ? 'homeHeader' : ''}>
         <div className="wrap bar">
-          <button className="brand" onClick={() => location.assign(location.pathname)}>
+          <button className="brand" onClick={() => go('Home')}>
             <img src="/mark.svg" alt="" />
             <span>Crease</span>
           </button>
@@ -279,11 +317,12 @@ function App() {
               return (
                 <button
                   key={title}
+                  aria-current={page === title ? 'page' : undefined}
                   className={page === title ? 'current' : ''}
                   onClick={() => {
                     if (title === 'Matchups' && role === 'bowl' && catalog)
                       select(catalog.players[VIRAT], 'bat')
-                    show(title)
+                    go(title)
                   }}
                 >
                   <Icon size={17} />
@@ -293,12 +332,14 @@ function App() {
             })}
           </nav>
           <div className="spacer" />
-          <button className="topSearch" aria-label="Search players" onClick={() => setSearch(true)}>
-            <Search size={17} />
-            <span>Search players</span>
-            <kbd>/</kbd>
-          </button>
-          {shared && <Share />}
+          {page !== 'Home' && (
+            <button className="topSearch" aria-label="Search players" onClick={() => setSearch(true)}>
+              <Search size={17} />
+              <span>Search players</span>
+              <kbd>/</kbd>
+            </button>
+          )}
+          {shared && <Share home={page === 'Home'} />}
           <button className="icon help" aria-label="Data and definitions" onClick={info}>
             <CircleHelp size={20} />
           </button>
@@ -306,6 +347,8 @@ function App() {
       </header>
       {!shared ? (
         <Status failed={failed} />
+      ) : page === 'Home' ? (
+        <Home catalog={shared.catalog} choose={openPlayer} />
       ) : page === 'Matches' ? (
         <MatchPage {...shared} />
       ) : page === 'Compare' ? (
@@ -332,14 +375,7 @@ function App() {
         </footer>
       )}
       {search && catalog && (
-        <PlayerPicker
-          catalog={catalog}
-          close={() => setSearch(false)}
-          select={(p) => {
-            show('Players')
-            select(p, !p.bat || (p.role.includes('bowler') && p.bowl > p.bat * 2) ? 'bowl' : 'bat')
-          }}
-        />
+        <PlayerPicker catalog={catalog} close={() => setSearch(false)} select={openPlayer} />
       )}
       {guide && <Guide close={() => setGuide(false)} />}
       {delivery && <Delivery {...delivery} open={open} close={() => setDelivery(null)} />}

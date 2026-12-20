@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronDown, Search, X, Check } from 'lucide-react'
-import { playerName, type Catalog, type Player, type Role } from './model'
+import { playerName, matchingPlayers, type Catalog, type Player, type Role } from './model'
 export function BatIcon() {
   return (
     <svg
@@ -163,11 +163,7 @@ export function Pick({
 export function Portrait({ p, mini = false }: { p: Player; mini?: boolean }) {
   const [err, bad] = useState(false)
   return (
-    <div
-      className={
-        'portrait ' + (mini ? 'mini' : '') + (p.id === 'ba607b88' ? ' heroPhoto' : '')
-      }
-    >
+    <div className={'portrait ' + (mini ? 'mini' : '') + (p.id === 'ba607b88' ? ' heroPhoto' : '')}>
       {p.photo && !err && (!mini || p.photo.startsWith('/portraits')) ? (
         <img loading={mini ? 'lazy' : 'eager'} src={p.photo} onError={() => bad(true)} alt={playerName(p)} />
       ) : (
@@ -196,12 +192,7 @@ export function PlayerPicker({
   close: () => void
 }) {
   const [q, set] = useState('')
-  const results = Object.values(catalog.players).filter(
-    (p) =>
-      (!ids || ids.has(p.id)) &&
-      (!role || p[role]) &&
-      [playerName(p), p.name, p.short, p.country].join(' ').toLowerCase().includes(q.trim().toLowerCase()),
-  )
+  const results = matchingPlayers(catalog, q).filter((p) => (!ids || ids.has(p.id)) && (!role || p[role]))
   return (
     <Modal title={'Select ' + (role ? (role === 'bat' ? 'batter' : 'bowler') : 'player')} close={close}>
       <div className="searchInput">

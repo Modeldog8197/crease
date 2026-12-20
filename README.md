@@ -8,6 +8,18 @@ Crease is a public cricket analysis dashboard for coaches, selectors and analyst
 
 [![Virat Kohli in the 2026 IPL. The wagon wheel plots 73 fours in blue and 25 sixes in orange.](docs/boundaries.png)](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=ba607b88&role=bat&league=IPL&season=2026&display=Boundaries)
 
+## Find a player heatmap
+
+Search the [homepage](https://crease-cricket.avdhootgupta0.chatgpt.site/) by name or country. Choose a player to open their analysis. Use **Batting** for deliveries faced or **Bowling** for deliveries bowled. You can change the example player on the homepage to preview all three maps for the 2026 IPL.
+
+| View | What the colour represents |
+| --- | --- |
+| [Pitch heatmap · Virat Kohli](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=ba607b88&role=bat&league=IPL&season=2026#pitch-map) | Density of measured bounce positions from the 2026 IPL. Switch to **Points** to inspect one delivery. |
+| [Zone heatmap · Smriti Mandhana](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=5d2eda89&role=bat&pitchView=zones#pitch-map) | Frequency of recorded line and length combinations. Select **Zone counts** for exact totals, or choose a zone to review its deliveries. |
+| [Outcomes by phase](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=c6e10e5c&role=bat#pitch-map) | Delivery counts by phase and result when no pitch locations are available. Select any populated cell to inspect the sample. |
+
+The snapshot has pitch locations or line and length tags for **2,212 of 2,222 players**. For the other 10, Crease shows the outcome heatmap. Coverage can also change when filtering by role, season or match. Use **Share** to copy a filtered map.
+
 ## A two-minute board walkthrough
 
 1. **[Where did Kohli score?](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=ba607b88&role=bat&league=IPL&season=2026)** In the 2026 IPL sample, 194 of his 675 runs went through midwicket. Select **Midwicket** on the wagon wheel, then pick an endpoint to inspect the over, bowler and outcome.
@@ -42,8 +54,8 @@ The importer selects matches with at least one recorded wagon point, from 2018 f
 
 - The ground uses recorded Cricinfo angles and normalized radial distances. Zero degrees is behind the striker, with the off side on the left for both batting hands. The idealized circular boundary caps distances at 1.015 radii for legibility. Straight spokes connect the striker and charted endpoints. They do not trace the flight of the ball. Regional totals use the provider's tags.
 - Only IPL 2026 includes measured positions. The ingestion checks the Hawk-Eye sequence against the Cricsheet striker, bowler, runs, extras and over before joining. There are 17,489 rows with both bounce data and stump projections. The pitch view draws only bounces within 0–12.45 m of the striker's stumps and 1.525 m either side. The beehive covers 0–2.04 m vertically and 1.21 m either side. Left-handed batters are mirrored for comparison. Intercepted balls use tracking-system projections at the stumps.
-- In mixed samples the measured view only uses IPL 2026. Where no measurements exist the pitch shows counts of tagged lines and lengths, excluding full tosses. There are no coordinates inferred from commentary, no randomized points and no text predictions in the database. An unplotted delivery remains available in the delivery table.
-- The density maps use equal-weight Gaussian kernels with a 3σ cutoff, 18 diagram units for scoring shot endpoints and 13 for pitch or stump positions. Each map is normalized to its own maximum, with intensity raised to 0.65 for readability. Compare distributions and sample counts separately.
+- In mixed samples the measured view only uses IPL 2026. The zone heatmap smooths counts across adjacent line and length categories, excluding full tosses and incomplete tags. The column widths are illustrative. The count view uses the same original groups. There are no coordinates inferred from commentary, no randomized points and no text predictions in the database. An unplotted delivery remains available in the delivery table.
+- The measured pitch, beehive and scoring density maps use equal-weight Gaussian kernels with a 3σ cutoff, 18 diagram units for scoring shot endpoints and 13 for pitch or stump positions. Each map is normalized to its own maximum, with intensity raised to 0.65 for readability. Compare distributions and sample counts separately.
 - Stats count balls faced excluding wides, and legal balls excluding wides and no-balls. The profile includes non-striker run-outs in batting average. Position and matchup splits use deliveries to the striker. Dot percentages use scoreless balls for the team in bowling mode and balls faced without bat runs in batting mode. Wickets take precedence in outcome colours.
 - Bowling consistency is the probability that two distinct tagged legal balls in a sample have the same line and length. The calculation divides the sum of n × (n − 1) across zones by N × (N − 1) across all tagged legal balls.
 - Comparative insights use one format, at least 30 balls in the group across 3 matches, plus at least 30 other balls. Dismissal highlights require 3 dismissals. High-volume summaries of regions and shots use groups with at least 10 balls. Rates describe observed outcomes and cannot establish causality. Sparse samples can produce fewer than three insights.
@@ -75,6 +87,7 @@ The importer downloads two public Kaggle archives on first use. If Kaggle requir
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Run geometry and metric tests, type-check and build the frontend, then check the imported snapshot. |
+| `npm run test:render` | Render the homepage and representative map views in Node and check player coverage. |
 | `python3 -m uvicorn backend.api:app --port 3100` | Start the development API. Run `npm run dev` in another terminal for Vite hot reload. |
 | `URL=http://127.0.0.1:3000/ npm run e2e` | Exercise the running app in Chromium, including filters, CSV, matchups and mobile layouts. Set `CHROMIUM` if your executable differs from `/usr/bin/chromium`. |
 | `npm run build:site` | Produce a read-only web edition under `dist-site/` from the local database on macOS or Linux. |

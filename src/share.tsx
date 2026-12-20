@@ -26,7 +26,7 @@ export function usePageLink(page: Page, fields: Fields) {
   }
   const search = params.toString()
   useEffect(() => {
-    history.replaceState(null, '', location.pathname + '?' + search)
+    history.replaceState(null, '', location.pathname + '?' + search + location.hash)
   }, [search])
 }
 
@@ -51,7 +51,7 @@ function publicLink() {
   return url.toString()
 }
 
-export function Share() {
+export function Share({ home = false }: { home?: boolean }) {
   const [link, setLink] = useState('')
   const [label, setLabel] = useState('Copy link')
   const input = useRef<HTMLInputElement>(null)
@@ -70,7 +70,7 @@ export function Share() {
     <>
       <button
         className="share"
-        aria-label="Share analysis"
+        aria-label={home ? 'Share Crease' : 'Share analysis'}
         onClick={() => {
           setLabel('Copy link')
           setLink(publicLink())
@@ -80,11 +80,12 @@ export function Share() {
         <span>Share</span>
       </button>
       {link && (
-        <Modal title="Share analysis" close={() => setLink('')}>
+        <Modal title={home ? 'Share Crease' : 'Share analysis'} close={() => setLink('')}>
           <div className="guide shareBody">
             <p>
-              This link opens the selected analysis with its filters and chart settings. Anyone with access to
-              Crease can view it.
+              {home
+                ? 'Anyone with this link can open the Crease homepage and search for players.'
+                : 'This public link opens the selected analysis with its filters and chart settings.'}
             </p>
             <input
               aria-label="Analysis link"

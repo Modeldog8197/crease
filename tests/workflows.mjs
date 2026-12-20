@@ -29,6 +29,23 @@ const choose = async (sel, name) => {
 }
 try {
   await page.goto(process.env.URL || 'http://localhost:5173/')
+  await see('Explore the maps')
+  await assertNoOverflow()
+  await get('.exampleChart.pitch canvas').waitFor()
+  await get('.findPlayer input').fill('Mandhana')
+  await page
+    .getByRole('option', { name: /Smriti Mandhana/ })
+    .first()
+    .click()
+  await get('.heatCell').waitFor()
+  await choose('.chartTitle', 'Zone counts')
+  await get('.zoneCount').waitFor()
+  await get('.heatCell').focus()
+  await page.keyboard.press('Enter')
+  await see('Delivery details')
+  await hit('Close')
+  await hit('Home')
+  await hit('Virat Kohli')
   await see('165.85')
   await assertNoOverflow()
   await hit('Points')

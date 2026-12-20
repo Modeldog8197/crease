@@ -9,7 +9,8 @@
     "start": "python3 -m uvicorn backend.api:app --host 0.0.0.0 --port 3000",
     "check": "npm test && npm run build && python3 -m unittest discover -s tests",
     "e2e": "node tests/workflows.mjs",
-    "build:site": "tsc --noEmit && vite build --mode site --outDir dist-site && cp public/*.svg dist-site/ && cp -R notices dist-site/ && python3 -m backend.static_export dist-site/data"
+    "build:site": "tsc --noEmit && vite build --mode site --outDir dist-site && cp public/*.svg dist-site/ && cp -R notices dist-site/ && python3 -m backend.static_export dist-site/data",
+    "test:render": "vite build --ssr tests/render.tsx --outDir node_modules/.cache/crease-render && node node_modules/.cache/crease-render/render.js"
   },
   "license": "UNLICENSED",
   "type": "module",

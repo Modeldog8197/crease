@@ -1,5 +1,5 @@
 export type Role = 'bat' | 'bowl'
-export type Page = 'Players' | 'Matches' | 'Compare' | 'Matchups'
+export type Page = 'Home' | 'Players' | 'Matches' | 'Compare' | 'Matchups'
 export type Player = {
   id: string
   name: string
@@ -9,6 +9,8 @@ export type Player = {
   style: string
   role: string
   photo: string
+  bat_map?: number
+  bowl_map?: number
   bat: number
   bowl: number
 }
@@ -166,6 +168,19 @@ export const nick: Record<string, string> = {
   'JE Root': 'Joe Root',
   'SPD Smith': 'Steve Smith',
   'B Sai Sudharsan': 'Sai Sudharsan',
+}
+export function preferredRole(p: Player): Role {
+  // If just one role has mapped data, show that role first on a player search.
+  if (p.bat_map && !p.bowl_map) return 'bat'
+  if (p.bowl_map && !p.bat_map) return 'bowl'
+  return !p.bat || (p.role.includes('bowler') && p.bowl > p.bat * 2) ? 'bowl' : 'bat'
+}
+
+export function matchingPlayers(catalog: Catalog, query: string) {
+  const text = query.toLowerCase().trim()
+  return Object.values(catalog.players).filter((p) =>
+    [playerName(p), p.name, p.short, p.country].join(' ').toLowerCase().includes(text),
+  )
 }
 export function playerName(p: Player) {
   if (nick[p.short]) return nick[p.short]

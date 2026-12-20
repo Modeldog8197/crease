@@ -6,15 +6,15 @@ export function Guide({ close }: { close: () => void }) {
         <h3>Coverage</h3>
         <p>
           2,887 matches with recorded wagon points, covering the IPL from 2018 and the BBL, WPL and
-          internationals from 2022 where available through October 2026. Totals reflect this sample.
-          Super overs are excluded.
+          internationals from 2022 where available through October 2026. Totals reflect this sample. Super
+          overs are excluded.
         </p>
         <h3>Wagon wheel</h3>
         <p>
           The bowler is at the bottom. The off side is on the left for both hands. Each ray connects the
           striker to a recorded Cricinfo endpoint, using the source’s angle and relative distance. Locations
-          beyond the rope are capped at the rim. The lines show recorded shot directions.
-          Unrecorded directions are omitted.
+          beyond the rope are capped at the rim. The lines show recorded shot directions. Unrecorded
+          directions are omitted.
         </p>
         <p>
           Select a region or legend item to isolate it. The display menu includes boundaries, dismissals,
@@ -31,8 +31,11 @@ export function Guide({ close }: { close: () => void }) {
         <p>
           Colours show the relative density of deliveries. Pitch guides use distances from the striker’s
           stumps at 2, 4, 7 and 9 metres. We omit negative bounces and points outside the shown strip. The off
-          side is mirrored by batting hand. Other seasons use a count matrix of recorded line and length tags.
-          Tags can differ from the distance bands. Full tosses are available in the breakdown.
+          side is mirrored by batting hand. Choose Zone heatmap to see how often balls landed in each recorded
+          line and length category across seasons. The colours blend neighbouring counts. The five equal-width
+          columns represent categories, so their edges are illustrative. Switch to Zone counts for exact
+          totals or select a zone to see the deliveries. Full tosses and missing tags are excluded. Without
+          usable pitch data the outcome heatmap shows delivery counts by phase.
         </p>
         <h3>Batting and bowling</h3>
         <p>

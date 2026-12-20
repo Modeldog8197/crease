@@ -1,0 +1,592 @@
+.homeHeader {
+  background: #0c131a;
+  border-bottom: 1px solid #ffffff19;
+}
+.homeHeader .bar,
+.homeInner {
+  width: min(89%, 1336px);
+  margin-inline: auto;
+}
+.home {
+  font-size: 1rem;
+}
+.hero {
+  background-color: #05131d;
+  background-image:
+    linear-gradient(90deg, #020e17ac, #020e174d 36%, transparent 57%), url('./assets/cover-drive.webp');
+  background-repeat: no-repeat;
+  background-size: cover, cover;
+  background-position:
+    center,
+    center 24%;
+  color: white;
+}
+.hero .homeInner {
+  display: flex;
+  align-items: center;
+  min-height: clamp(420px, 34vw, 560px);
+  padding: 48px 0;
+}
+.heroContent {
+  width: min(46%, 570px);
+  position: relative;
+}
+.eyebrow {
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: #e0e7ed;
+}
+.eyebrow::before {
+  content: '';
+  display: block;
+  height: 3px;
+  width: 30px;
+  background: #ff562d;
+}
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  font-size: clamp(3.5rem, 6.05vw, 6.15rem);
+  letter-spacing: -0.023em;
+  line-height: 1.04;
+  margin: 13px 0 19px -0.03em;
+  white-space: nowrap;
+}
+.hero h1 em {
+  color: #ff582e;
+}
+.heroContent > p {
+  max-width: 30em;
+  font-size: clamp(1rem, 1.27vw, 1.1875rem);
+  letter-spacing: -0.012em;
+  color: #dce3e9;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.hero strong {
+  font-weight: 590;
+  color: white;
+}
+.findPlayer {
+  display: flex;
+  align-items: center;
+  background: white;
+  color: #747c87;
+  border-radius: 10px;
+  padding: 6px 6px 6px 17px;
+  margin-top: 29px;
+  height: 56px;
+  width: 100%;
+  gap: 12px;
+  position: relative;
+  box-shadow: 0 4px 16px #0002;
+}
+.findPlayer:focus-within {
+  box-shadow: 0 0 0 3px #ff795bc2;
+}
+.findPlayer input {
+  border: none;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+  color: #13171c;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  padding: 0;
+}
+.findPlayer input::placeholder {
+  color: #727a84;
+}
+.findSubmit {
+  background: #f54c21;
+  color: #fff;
+  border-radius: 6px;
+  height: 100%;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  padding: 0 23px;
+}
+.findSubmit:hover {
+  background: #da3e18;
+}
+.findResults {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  border-radius: 10px;
+  padding: 6px;
+  z-index: 20;
+  background: #fff;
+  box-shadow: 0 15px 50px #07122245;
+  color: var(--ink);
+  max-height: min(50vh, 350px);
+  overflow: auto;
+}
+.findResults button {
+  width: 100%;
+  justify-content: start;
+  font-size: 1rem;
+  padding: 7px 12px;
+  border-radius: 6px;
+  gap: 13px;
+}
+.findResults button[aria-selected='true'],
+.findResults button:hover {
+  background: #eff3f7;
+}
+.findResults button > span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.findResults button small {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+.findResults p {
+  padding: 18px;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.875rem;
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+.examples span {
+  color: #b0b9c3;
+  font-size: 0.8125rem;
+}
+.examples button {
+  border-bottom: 1px solid #ffffff69;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.examples button:hover {
+  color: #ff825b;
+  border-color: currentColor;
+}
+.showcase {
+  padding-block: 34px 38px;
+}
+.home h2 {
+  font-size: clamp(1.625rem, 2.05vw, 2rem);
+  letter-spacing: -0.047em;
+  font-weight: 750;
+}
+.showcaseTitle,
+.samplePick,
+.exampleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.showcaseTitle {
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.samplePick {
+  gap: 15px;
+}
+.samplePick > span {
+  font-weight: 550;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.samplePick .pickBtn {
+  font-size: 0.9rem;
+  height: 38px;
+  border-radius: 8px;
+}
+.samplePick .menu {
+  left: auto;
+  right: 0;
+}
+.exampleGrid,
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 25px);
+}
+.home a {
+  text-decoration: none;
+  color: var(--ink);
+}
+.exampleCard {
+  display: block;
+  background: #fff;
+  border: 1px solid #dfe3e7;
+  border-radius: 14px;
+  box-shadow: 0 2px 3px #07152605;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+  overflow: hidden;
+}
+.exampleHead {
+  padding: 18px 21px 15px;
+  gap: 12px;
+}
+.exampleHead svg {
+  color: #747d89;
+}
+.exampleHead h3,
+.moreGrid h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.exampleCard:hover {
+  border-color: #bfc6cc;
+  box-shadow: 0 7px 24px #17253512;
+}
+.exampleCard:hover .exampleHead svg,
+.moreGrid a:hover h3 {
+  color: var(--accent);
+}
+.exampleCard p {
+  padding: 15px 21px 19px;
+  font-size: 1rem;
+  letter-spacing: -0.018em;
+  line-height: 1.5;
+}
+.exampleChart {
+  height: clamp(216px, 19vw, 294px);
+  margin: 0 14px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #438437;
+}
+.exampleChart.wheel,
+.loadingExample {
+  background: #f3f6f8;
+}
+.exampleChart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.exampleChart.pitch svg,
+.exampleChart.hive svg {
+  background: linear-gradient(0deg, #397933, #54963d, #337b38);
+}
+.exampleChart.pitch,
+.exampleChart.hive {
+  background: linear-gradient(0deg, #397933, #54963d, #337b38);
+}
+.exampleChart .stripLabel {
+  font-size: 17px;
+}
+.loadingExample {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.moreTools {
+  border-top: 1px solid #dfe3e7;
+  border-bottom: 1px solid #dfe3e7;
+  padding: 32px 0 42px;
+}
+.moreGrid {
+  margin-top: 23px;
+}
+.moreGrid a {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  padding-right: 17px;
+}
+.moreGrid svg {
+  color: var(--accent);
+  margin-top: 2px;
+}
+.moreGrid p {
+  letter-spacing: -0.015em;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.home + footer.wrap {
+  width: min(89%, 1336px);
+  font-size: 0.875rem;
+}
+@media (min-width: 1720px) {
+  .hero {
+    background-size:
+      cover,
+      1770px auto;
+    background-position:
+      center,
+      calc(50% + 100px) 20%;
+  }
+}
+@media (min-width: 801px) and (max-width: 1250px) {
+  .bar nav {
+    gap: 22px;
+  }
+  .bar nav svg {
+    display: none;
+  }
+  .bar .brand {
+    margin-right: 32px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1000px) {
+  .bar nav {
+    gap: 18px;
+  }
+  .bar .share span {
+    display: none;
+  }
+  .bar .brand {
+    margin-right: 23px;
+  }
+  .bar .topSearch {
+    width: 35px;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 1150px) {
+  .homeInner,
+  .homeHeader .bar,
+  .home + footer.wrap {
+    width: 92%;
+  }
+  .heroContent {
+    width: 49%;
+  }
+  .hero {
+    background-position:
+      center,
+      40% center;
+  }
+  .hero h1 {
+    font-size: 6.4vw;
+  }
+  .findPlayer {
+    height: 51px;
+    gap: 9px;
+    margin-top: 24px;
+    padding-left: 12px;
+  }
+  .findPlayer input {
+    font-size: 0.9375rem;
+  }
+  .findSubmit {
+    padding: 0 15px;
+  }
+  .examples {
+    gap: 8px 12px;
+    font-size: 0.8125rem;
+  }
+  .exampleHead {
+    padding: 15px 16px 12px;
+  }
+  .exampleCard p {
+    padding: 12px 16px 16px;
+  }
+  .exampleChart {
+    margin: 0 10px;
+    height: 22vw;
+  }
+  .moreGrid a {
+    gap: 10px;
+    padding-right: 4px;
+  }
+}
+@media (max-width: 960px) {
+  .heroContent {
+    width: 54%;
+  }
+  .hero {
+    background-position:
+      center,
+      32% center;
+  }
+  .hero .homeInner {
+    min-height: 395px;
+  }
+  .hero h1 {
+    font-size: 7vw;
+  }
+  .heroContent > p {
+    max-width: 24em;
+  }
+  .examples span {
+    display: none;
+  }
+  .exampleHead h3,
+  .moreGrid h3 {
+    font-size: 1.125rem;
+  }
+  .exampleGrid,
+  .moreGrid {
+    gap: 12px;
+  }
+  .moreGrid a {
+    flex-direction: column;
+  }
+}
+@media (max-width: 800px) {
+  .heroContent {
+    width: 60%;
+  }
+  .hero {
+    background-position:
+      center,
+      34% center;
+    background-image:
+      linear-gradient(90deg, #020e17b0, #020e1755 51%, transparent 85%), url('./assets/cover-drive.webp');
+  }
+  .hero h1 {
+    font-size: 7.7vw;
+  }
+  .heroContent > p {
+    max-width: 22em;
+  }
+  .findSubmit {
+    font-size: 0.875rem;
+    padding: 0 11px;
+  }
+  .exampleHead h3 {
+    font-size: 1.06rem;
+  }
+  .exampleHead {
+    padding: 14px 12px 11px;
+  }
+  .exampleCard p {
+    padding: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .hero {
+    background-image:
+      linear-gradient(0deg, #03121b 0%, #03121b 44%, transparent 77%), url('./assets/cover-drive.webp');
+    background-size:
+      cover,
+      auto 55%;
+    background-position:
+      center,
+      90% top;
+  }
+  .hero .homeInner {
+    padding: 0 0 28px;
+    min-height: 0;
+  }
+  .heroContent {
+    width: 100%;
+    padding-top: clamp(175px, 41vw, 228px);
+  }
+  .hero h1 {
+    font-size: clamp(2.75rem, 11.65vw, 4.2rem);
+    margin: 8px 0 12px;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+  }
+  .heroContent > p {
+    max-width: 31em;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .findPlayer {
+    height: 50px;
+    margin-top: 21px;
+    gap: 8px;
+  }
+  .findPlayer input {
+    font-size: 1rem;
+  }
+  .findPlayer > svg {
+    width: 18px;
+  }
+  .findResults button {
+    padding-inline: 7px;
+    gap: 8px;
+  }
+  .examples {
+    gap: 6px 14px;
+    font-size: 0.8125rem;
+    margin-top: 14px;
+  }
+  .showcase {
+    padding: 25px 0;
+  }
+  .showcaseTitle {
+    margin-bottom: 16px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .showcaseTitle h2 {
+    font-size: 1.375rem;
+  }
+  .samplePick > span {
+    display: none;
+  }
+  .samplePick .pickBtn {
+    padding: 0 8px;
+    font-size: 0.875rem;
+    height: 34px;
+    gap: 2px;
+  }
+  .samplePick .pickBtn svg:first-child {
+    display: none;
+  }
+  .exampleGrid,
+  .moreGrid {
+    grid-template-columns: 1fr;
+    gap: 17px;
+  }
+  .exampleHead {
+    padding: 14px 17px 12px;
+  }
+  .exampleHead h3 {
+    font-size: 1.25rem;
+  }
+  .exampleCard p {
+    padding: 14px 16px 16px;
+  }
+  .exampleChart {
+    height: clamp(240px, 72vw, 340px);
+    margin: 0 12px;
+  }
+  .moreTools {
+    padding: 26px 0;
+  }
+  .moreGrid a {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .home + footer.wrap {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
+@media (max-width: 395px) {
+  .bar nav button {
+    font-size: 12px;
+  }
+  .examples {
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+  .findPlayer > svg {
+    display: none;
+  }
+  .showcaseTitle h2 {
+    font-size: 1.2rem;
+  }
+  .samplePick .pickBtn {
+    font-size: 0.8125rem;
+  }
+}

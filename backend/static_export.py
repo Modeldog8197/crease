@@ -38,7 +38,13 @@ def export(folder):
     )
     # Serve frequently opened views in a single request.
     catalog["quick"] = {}
-    for path in ("bat/ba607b88", "bat/740742ef", "bowl/462411b3", "bat/9b6e1b3f"):
+    for path in (
+        "bat/ba607b88",
+        "bat/740742ef",
+        "bowl/462411b3",
+        "bat/9b6e1b3f",
+        "bat/5d2eda89",
+    ):
         payload = json.loads(events(*path.split("/")))
         filename = hashlib.sha256(json.dumps(payload).encode()).hexdigest()[:12]
         catalog["quick"][path] = filename

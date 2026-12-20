@@ -2366,3 +2366,47 @@ h1.longName {
     display: none;
   }
 }
+
+.heatCell {
+  cursor: pointer;
+}
+.heatCell:hover path,
+.heatCell:focus path {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-opacity: 1;
+  fill: #ffffff30;
+  stroke-dasharray: none;
+}
+.zoneCount {
+  fill: white;
+  paint-order: stroke;
+  stroke: #111a20b0;
+  stroke-width: 3.5px;
+  pointer-events: none;
+}
+@media (max-width: 430px), (min-width: 801px) and (max-width: 1050px) {
+  .pitch .mapPick .pickBtn {
+    padding-inline: 8px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .pitch .mapPick .pickBtn span {
+    max-width: 76px;
+  }
+  .pitch .chartTitle .pickBtn {
+    letter-spacing: -0.04em;
+  }
+}
+@media (max-width: 365px) {
+  .pitch .chartHead {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .pitch .mapPick .pickBtn span {
+    max-width: 64px;
+  }
+  .pitch .scaleRow {
+    padding-inline: 12px;
+  }
+}
