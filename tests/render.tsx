@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { makeBalls, type Catalog, type Ball, preferredRole, matchingPlayers } from '../src/model'
 
 // Render real components with the same fixture data as the integration tests.
 Object.assign(globalThis, { location: new URL('https://example.org/') })
-const { Home } = await import('../src/Home')
+const { Home, FindPlayer } = await import('../src/Home')
+const { BoundaryWheel } = await import('../src/BoundaryWheel')
 const { MapCard } = await import('../src/Maps')
 const read = (expr: string) =>
   JSON.parse(
@@ -16,12 +18,20 @@ const read = (expr: string) =>
     ).toString(),
   )
 const catalog: Catalog = read('index_data()')
-const home = renderToStaticMarkup(<Home catalog={catalog} choose={() => {}} />)
+const home = renderToStaticMarkup(
+  <>
+    <FindPlayer catalog={catalog} choose={() => {}} />
+    <Home catalog={catalog} open={() => {}} />
+  </>,
+)
 for (const label of [
   'Find a player',
   '2,222',
   'Virat Kohli',
-  'Smriti Mandhana',
+  'Where Kohli',
+  'Season scorebook',
+  'Most wickets',
+  'Match results',
   'Pitch heatmap',
   'Wagon wheel',
   'Beehive',
@@ -46,6 +56,15 @@ for (const [id, label] of [
   const balls = makeBalls(read("events('" + role + "','" + id + "')"), catalog).filter(
     (b: Ball) => role === 'bowl' || b.batter === id,
   )
+  if (id === 'ba607b88') {
+    const season = balls.filter((b) => b.m.league === 'IPL' && b.m.season === '2026')
+    const wheel = renderToStaticMarkup(<BoundaryWheel balls={season} open={() => {}} />)
+    assert.equal(wheel.match(/class="endMark"/g)?.length, 98)
+    assert.ok(wheel.includes('Midwicket, 31 boundaries'))
+    assert.ok(wheel.includes('Cover, 14 boundaries'))
+    if (process.env.WHEEL_SVG)
+      writeFileSync(process.env.WHEEL_SVG, wheel.slice(wheel.indexOf('<svg'), wheel.indexOf('</svg>') + 6))
+  }
   const html = renderToStaticMarkup(
     <MapCard
       pitch

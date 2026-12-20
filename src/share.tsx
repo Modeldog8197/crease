@@ -40,9 +40,9 @@ export function useChartLink(key: string, fields: Fields) {
   }, [key, fields])
 }
 
-function publicLink() {
+function publicLink(home: boolean) {
   const url = new URL(import.meta.env.VITE_SHARE_ORIGIN || location.origin)
-  url.search = location.search
+  if (!home) url.search = location.search
   for (const fields of extra.values()) {
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined && value !== '') url.searchParams.set(key, String(value))
@@ -73,7 +73,7 @@ export function Share({ home = false }: { home?: boolean }) {
         aria-label={home ? 'Share Crease' : 'Share analysis'}
         onClick={() => {
           setLabel('Copy link')
-          setLink(publicLink())
+          setLink(publicLink(home))
         }}
       >
         <Share2 size={16} />

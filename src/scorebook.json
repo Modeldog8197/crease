@@ -1,0 +1,437 @@
+[
+  {
+    "league": "IPL",
+    "season": "2026",
+    "bat": [
+      {
+        "player": "470f446b",
+        "matches": 16,
+        "value": 776,
+        "rate": 237.30886850152905,
+        "team": "Rajasthan Royals"
+      },
+      {
+        "player": "b4b99816",
+        "matches": 16,
+        "value": 732,
+        "rate": 163.02895322939867,
+        "team": "Gujarat Titans"
+      },
+      {
+        "player": "d5130a30",
+        "matches": 17,
+        "value": 722,
+        "rate": 157.98687089715537,
+        "team": "Gujarat Titans"
+      },
+      {
+        "player": "ba607b88",
+        "matches": 16,
+        "value": 675,
+        "rate": 165.84766584766584,
+        "team": "Royal Challengers Bengaluru"
+      },
+      {
+        "player": "235c2bb6",
+        "matches": 15,
+        "value": 624,
+        "rate": 160.0,
+        "team": "Sunrisers Hyderabad"
+      },
+      {
+        "player": "752f7486",
+        "matches": 15,
+        "value": 602,
+        "rate": 182.42424242424244,
+        "team": "Sunrisers Hyderabad"
+      }
+    ],
+    "bowl": [
+      {
+        "player": "e62dd25d",
+        "matches": 17,
+        "value": 29,
+        "rate": 9.68041237113402,
+        "team": "Gujarat Titans"
+      },
+      {
+        "player": "2e81a32d",
+        "matches": 16,
+        "value": 28,
+        "rate": 7.9523809523809526,
+        "team": "Royal Challengers Bengaluru"
+      },
+      {
+        "player": "5574750c",
+        "matches": 16,
+        "value": 25,
+        "rate": 9.316666666666666,
+        "team": "Rajasthan Royals"
+      },
+      {
+        "player": "5f547c8b",
+        "matches": 17,
+        "value": 21,
+        "rate": 9.0791788856305,
+        "team": "Gujarat Titans"
+      },
+      {
+        "player": "fcc21ace",
+        "matches": 14,
+        "value": 21,
+        "rate": 10.52980132450331,
+        "team": "Chennai Super Kings"
+      },
+      {
+        "player": "5750bcb4",
+        "matches": 15,
+        "value": 20,
+        "rate": 9.331288343558283,
+        "team": "Sunrisers Hyderabad"
+      }
+    ],
+    "results": [
+      {
+        "id": 1535465,
+        "innings": [
+          {
+            "team": "Gujarat Titans",
+            "runs": 155,
+            "wickets": 8,
+            "balls": 120
+          },
+          {
+            "team": "Royal Challengers Bengaluru",
+            "runs": 161,
+            "wickets": 5,
+            "balls": 108
+          }
+        ]
+      },
+      {
+        "id": 1535464,
+        "innings": [
+          {
+            "team": "Rajasthan Royals",
+            "runs": 214,
+            "wickets": 6,
+            "balls": 120
+          },
+          {
+            "team": "Gujarat Titans",
+            "runs": 219,
+            "wickets": 3,
+            "balls": 112
+          }
+        ]
+      },
+      {
+        "id": 1535463,
+        "innings": [
+          {
+            "team": "Rajasthan Royals",
+            "runs": 243,
+            "wickets": 8,
+            "balls": 120
+          },
+          {
+            "team": "Sunrisers Hyderabad",
+            "runs": 196,
+            "wickets": 10,
+            "balls": 116
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "league": "WPL",
+    "season": "2025/26",
+    "bat": [
+      {
+        "player": "5d2eda89",
+        "matches": 9,
+        "value": 377,
+        "rate": 153.2520325203252,
+        "team": "Royal Challengers Bengaluru"
+      },
+      {
+        "player": "53cd8da6",
+        "matches": 8,
+        "value": 342,
+        "rate": 150.66079295154185,
+        "team": "Mumbai Indians"
+      },
+      {
+        "player": "f3a18a0c",
+        "matches": 7,
+        "value": 321,
+        "rate": 151.41509433962264,
+        "team": "Mumbai Indians"
+      },
+      {
+        "player": "7b01ce83",
+        "matches": 10,
+        "value": 320,
+        "rate": 139.1304347826087,
+        "team": "Delhi Capitals"
+      },
+      {
+        "player": "e60f81c9",
+        "matches": 10,
+        "value": 317,
+        "rate": 135.47008547008548,
+        "team": "Delhi Capitals"
+      },
+      {
+        "player": "cb08b611",
+        "matches": 10,
+        "value": 264,
+        "rate": 141.93548387096774,
+        "team": "Delhi Capitals"
+      }
+    ],
+    "bowl": [
+      {
+        "player": "de69af96",
+        "matches": 9,
+        "value": 17,
+        "rate": 8.284263959390863,
+        "team": "Gujarat Giants"
+      },
+      {
+        "player": "5f22ccae",
+        "matches": 10,
+        "value": 17,
+        "rate": 8.31578947368421,
+        "team": "Delhi Capitals"
+      },
+      {
+        "player": "ea544967",
+        "matches": 9,
+        "value": 16,
+        "rate": 7.84375,
+        "team": "Royal Challengers Bengaluru"
+      },
+      {
+        "player": "7673c908",
+        "matches": 7,
+        "value": 14,
+        "rate": 7.5,
+        "team": "Mumbai Indians"
+      },
+      {
+        "player": "583ce32c",
+        "matches": 10,
+        "value": 14,
+        "rate": 8.309734513274336,
+        "team": "Delhi Capitals"
+      },
+      {
+        "player": "75820733",
+        "matches": 8,
+        "value": 14,
+        "rate": 8.586206896551724,
+        "team": "Delhi Capitals"
+      }
+    ],
+    "results": [
+      {
+        "id": 1513703,
+        "innings": [
+          {
+            "team": "Delhi Capitals",
+            "runs": 203,
+            "wickets": 4,
+            "balls": 120
+          },
+          {
+            "team": "Royal Challengers Bengaluru",
+            "runs": 204,
+            "wickets": 4,
+            "balls": 118
+          }
+        ]
+      },
+      {
+        "id": 1513702,
+        "innings": [
+          {
+            "team": "Gujarat Giants",
+            "runs": 168,
+            "wickets": 7,
+            "balls": 120
+          },
+          {
+            "team": "Delhi Capitals",
+            "runs": 169,
+            "wickets": 3,
+            "balls": 94
+          }
+        ]
+      },
+      {
+        "id": 1513701,
+        "innings": [
+          {
+            "team": "UP Warriorz",
+            "runs": 122,
+            "wickets": 8,
+            "balls": 120
+          },
+          {
+            "team": "Delhi Capitals",
+            "runs": 126,
+            "wickets": 5,
+            "balls": 112
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "league": "BBL",
+    "season": "2025/26",
+    "bat": [
+      {
+        "player": "bf74b130",
+        "matches": 11,
+        "value": 466,
+        "rate": 184.1897233201581,
+        "team": "Perth Scorchers"
+      },
+      {
+        "player": "dcce6f09",
+        "matches": 8,
+        "value": 433,
+        "rate": 154.09252669039145,
+        "team": "Sydney Thunder"
+      },
+      {
+        "player": "a756e61a",
+        "matches": 10,
+        "value": 381,
+        "rate": 155.51020408163265,
+        "team": "Melbourne Stars"
+      },
+      {
+        "player": "3d8feaf8",
+        "matches": 12,
+        "value": 360,
+        "rate": 132.35294117647058,
+        "team": "Perth Scorchers"
+      },
+      {
+        "player": "d405c0d5",
+        "matches": 12,
+        "value": 339,
+        "rate": 146.1206896551724,
+        "team": "Perth Scorchers"
+      },
+      {
+        "player": "218d4d78",
+        "matches": 10,
+        "value": 324,
+        "rate": 153.55450236966826,
+        "team": "Brisbane Heat"
+      }
+    ],
+    "bowl": [
+      {
+        "player": "24bb1c2f",
+        "matches": 11,
+        "value": 20,
+        "rate": 8.237704918032787,
+        "team": "Melbourne Stars"
+      },
+      {
+        "player": "f787e0eb",
+        "matches": 12,
+        "value": 19,
+        "rate": 8.1,
+        "team": "Sydney Sixers"
+      },
+      {
+        "player": "1558d83b",
+        "matches": 9,
+        "value": 18,
+        "rate": 10.483870967741936,
+        "team": "Melbourne Renegades"
+      },
+      {
+        "player": "bd93fea4",
+        "matches": 11,
+        "value": 16,
+        "rate": 7.126637554585153,
+        "team": "Melbourne Stars"
+      },
+      {
+        "player": "e86754b2",
+        "matches": 10,
+        "value": 16,
+        "rate": 7.777777777777778,
+        "team": "Melbourne Stars"
+      },
+      {
+        "player": "e1b9f3a9",
+        "matches": 11,
+        "value": 16,
+        "rate": 7.852173913043479,
+        "team": "Sydney Sixers"
+      }
+    ],
+    "results": [
+      {
+        "id": 1493281,
+        "innings": [
+          {
+            "team": "Sydney Sixers",
+            "runs": 132,
+            "wickets": 10,
+            "balls": 120
+          },
+          {
+            "team": "Perth Scorchers",
+            "runs": 133,
+            "wickets": 4,
+            "balls": 105
+          }
+        ]
+      },
+      {
+        "id": 1493280,
+        "innings": [
+          {
+            "team": "Sydney Sixers",
+            "runs": 198,
+            "wickets": 8,
+            "balls": 120
+          },
+          {
+            "team": "Hobart Hurricanes",
+            "runs": 141,
+            "wickets": 10,
+            "balls": 104
+          }
+        ]
+      },
+      {
+        "id": 1493279,
+        "innings": [
+          {
+            "team": "Hobart Hurricanes",
+            "runs": 114,
+            "wickets": 5,
+            "balls": 60
+          },
+          {
+            "team": "Melbourne Stars",
+            "runs": 81,
+            "wickets": 4,
+            "balls": 42
+          }
+        ]
+      }
+    ]
+  }
+]

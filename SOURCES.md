@@ -7,8 +7,8 @@ This project is prepared for non-commercial research and education. Check source
 - Bandyopadhyay, R. (2026). [IPL 2026 Hawk-Eye Ball-by-Ball Dataset](https://www.kaggle.com/datasets/rhitankar21/refined-hawk-eye-ipl-2026). Ball tracking from Hawk-Eye via the [IPL match centre](https://www.iplt20.com/matches/results). All underlying rights remain with the rights holders. No affiliation with the IPL, BCCI, Hawk-Eye Innovations or Sony is implied.
 - Virat Kohli's portrait comes from the [IPL 2024 headshots](https://documents.iplt20.com/ipl/IPLHeadshot2024/2.png). Other available portraits are credited to ESPNcricinfo, with the original URLs in the players table.
 - We evaluated the [public ESPN scoreboard](https://site.api.espn.com/apis/site/v2/sports/cricket/8048/scoreboard), [HawkeyeStats](https://github.com/alittlefitness/HawkeyeStats) and several public commentary collections. The two selected archives provide matching identifiers, reported shot directions, verified delivery outcomes and documented physical coordinate conventions. The app requires no live sports API key.
-- The homepage cover image is an AI-generated cricket illustration. It does not depict a specific match. The three map previews use recorded IPL 2026 data.
-- Frontend license notices for React, React DOM, Scheduler, Lucide, Inter and Barlow Condensed are in the notices folder.
+- The homepage boundary wheel and summaries use recorded IPL 2026 deliveries. Season leaders and match results are derived from the same match sample as the player pages.
+- Frontend license notices for React, React DOM, Scheduler, Lucide, Source Sans 3 and Source Serif 4 are in the notices folder.
 
 ## Source archive SHA-256 checksums
 

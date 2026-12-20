@@ -8,6 +8,12 @@ Crease is a public cricket analysis dashboard for coaches, selectors and analyst
 
 [![Virat Kohli in the 2026 IPL. The wagon wheel plots 73 fours in blue and 25 sixes in orange.](docs/boundaries.png)](https://crease-cricket.avdhootgupta0.chatgpt.site/?player=ba607b88&role=bat&league=IPL&season=2026&display=Boundaries)
 
+## Explore the homepage and scorebook
+
+The homepage opens with Kohli’s 98 boundaries in the 2026 IPL. Choose **Fours**, **Sixes** or a fielding area to isolate the relevant shots. A boundary marker opens the delivery. The player menu also covers Rohit Sharma and Jasprit Bumrah. Use **Pitch heatmap** and **Beehive** to see the deliveries from different angles.
+
+The **Season scorebook** lists the six leading run scorers or wicket takers and the last three results in the sample for IPL 2026, WPL 2025/26 and BBL 2025/26. Click a name for the player’s season or a result for the chase. Match counts are for appearances in the selected role.
+
 ## Find a player heatmap
 
 Search the [homepage](https://crease-cricket.avdhootgupta0.chatgpt.site/) by name or country. Choose a player to open their analysis. Use **Batting** for deliveries faced or **Bowling** for deliveries bowled. You can change the example player on the homepage to preview all three maps for the 2026 IPL.
@@ -74,6 +80,7 @@ python3 -m venv .venv
 python3 -m pip install -r requirements.txt
 npm ci
 python3 backend/import_data.py
+python3 -m backend.scorebook
 npm run build
 python3 -m uvicorn backend.api:app --port 3000
 ```
@@ -100,6 +107,7 @@ The static build uses the browser’s Decompression Streams API to read indexed 
 - `backend/schema.sql` defines matches, players, innings, balls and tracking. The primary key for a delivery is match, innings and sequence within innings. The displayed over and delivery number are source identifiers. Wides and no-balls can cause more than six recorded deliveries per over.
 - `backend/api.py` exposes the catalog at `/api/index` and reads a player or match at `/api/balls/bat/{id}`, `/api/balls/bowl/{id}` or `/api/balls/match/{id}`. The player and match indexes, bounded response caches and compressed payloads keep the browser from loading the full database.
 - `src/model.ts` and `src/analytics.ts` hold filtering and calculations. `src/geometry.ts` handles projection. The SVG and Canvas renderers are in `src/Maps.tsx`, `src/Surfaces.tsx` and `src/Batter.tsx`.
+- `backend/scorebook.py` regenerates the homepage aggregates in `src/scorebook.json`. Run it after a snapshot change and recheck the three editorial summaries.
 - `backend/static_export.py` and `src/snapshot.ts` package and load indexed match groups for the hosted edition.
 - `src/share.tsx` encodes analysis selections as public links.
 

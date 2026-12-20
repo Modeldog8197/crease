@@ -1,20 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import {
-  Search,
-  House,
-  ChevronDown,
-  CircleHelp,
-  ArrowLeftRight,
-  Users,
-  CalendarDays,
-  Swords,
-  Database,
-  ChevronRight,
-  RefreshCw,
-} from 'lucide-react'
-import '@fontsource-variable/inter/index.css'
-import '@fontsource/barlow-condensed/latin-800-italic.css'
+import { Search, ChevronDown, CircleHelp, Database, RefreshCw } from 'lucide-react'
+import '@fontsource-variable/source-sans-3/index.css'
+import '@fontsource-variable/source-serif-4/standard.css'
 import './style.css'
 import {
   type Player,
@@ -42,10 +30,9 @@ import { useBalls, getJSON } from './data'
 import { MatchPage, ComparePage, PlayerChoice } from './OtherPages'
 
 import { incoming as query, Share, readFilters, startMode, usePageLink } from './share'
-import { Home } from './Home'
+import { FindPlayer, Home } from './Home'
 
 const pages = ['Home', 'Players', 'Matches', 'Compare', 'Matchups'] as const
-const icons = [House, Users, CalendarDays, ArrowLeftRight, Swords]
 const start: Filter = { league: 'IPL', season: '2026' }
 export type Shared = { catalog: Catalog; info: () => void; open: OpenBall }
 
@@ -280,7 +267,9 @@ function App() {
         !['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement).tagName)
       ) {
         e.preventDefault()
-        setSearch(true)
+        const field = document.querySelector<HTMLInputElement>('.findPlayer input')
+        if (field?.offsetWidth) field.focus()
+        else setSearch(true)
       }
     }
     document.addEventListener('keydown', key)
@@ -312,8 +301,7 @@ function App() {
             <span>Crease</span>
           </button>
           <nav>
-            {pages.map((title, i) => {
-              const Icon = icons[i]
+            {pages.map((title) => {
               return (
                 <button
                   key={title}
@@ -325,14 +313,14 @@ function App() {
                     go(title)
                   }}
                 >
-                  <Icon size={17} />
                   {title}
                 </button>
               )
             })}
           </nav>
           <div className="spacer" />
-          {page !== 'Home' && (
+          {catalog && <FindPlayer catalog={catalog} choose={openPlayer} />}
+          {catalog && (
             <button className="topSearch" aria-label="Search players" onClick={() => setSearch(true)}>
               <Search size={17} />
               <span>Search players</span>
@@ -348,7 +336,7 @@ function App() {
       {!shared ? (
         <Status failed={failed} />
       ) : page === 'Home' ? (
-        <Home catalog={shared.catalog} choose={openPlayer} />
+        <Home catalog={shared.catalog} open={open} />
       ) : page === 'Matches' ? (
         <MatchPage {...shared} />
       ) : page === 'Compare' ? (
@@ -369,9 +357,7 @@ function App() {
           <span>
             <Database size={14} /> Cricsheet · Cricinfo · Hawk-Eye
           </span>
-          <button onClick={info}>
-            Data sources & methodology <ChevronRight size={15} />
-          </button>
+          <button onClick={info}>Data sources & methodology</button>
         </footer>
       )}
       {search && catalog && (
